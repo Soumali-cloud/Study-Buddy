@@ -1,23 +1,34 @@
 import { NextResponse } from "next/server";
 import type { ZodType } from "zod";
-import { LlmError } from "@/lib/llm/errors";
-import { explainRequestSchema } from "@/lib/schemas";
 import type { Difficulty } from "@/lib/difficulty";
+import { LlmError } from "@/lib/llm/errors";
+import { checkRateLimit, rateLimitMessage, type Bucket } from "@/lib/rate-limit-config";
+import { explainRequestSchema } from "@/lib/schemas";
 
 /**
- * Shared plumbing for every "notes in, study material out" route: parse + validate the body,
- * run the generator, and turn failures into safe messages. One place to add rate limiting later.
+ * Shared plumbing for every AI route: validate the body, enforce the rate limit, run the
+ * generator, and turn failures into safe messages. One place, so no route can forget the limit.
+ * Order matters: invalid requests are rejected first and do not use up the visitor's allowance.
  */
 export async function handleRequest<Input, Output extends object>(
   request: Request,
   label: string,
   schema: ZodType<Input>,
   run: (input: Input) => Promise<Output>,
+  options: { bucket?: Bucket } = {},
 ) {
   const body = await request.json().catch(() => null);
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+  }
+
+  const limit = checkRateLimit(request, options.bucket);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: rateLimitMessage(limit.retryAfterSeconds) },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+    );
   }
 
   try {

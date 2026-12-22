@@ -43,6 +43,7 @@ Students watch hours of lectures, then re-read notes passively, which is one of 
 
 - Model fallback + retry with a pause when the free tier is overloaded (503/429).
 - JSON repair for stray backslashes, and prompts that avoid LaTeX inside JSON.
+- Per-visitor sliding-window rate limits protect the shared free AI quota (configurable via env vars; in-memory, so best-effort on serverless).
 - Only canonical YouTube URLs (rebuilt from the 11-character video ID) are ever sent to the AI provider.
 - Friendly error messages for users; raw provider errors are logged server-side only.
 - Notes are wrapped in delimiters and marked untrusted in prompts (prompt-injection defence).
@@ -65,7 +66,7 @@ npm run dev                  # http://localhost:3000
 ## Roadmap
 
 - [x] Notes from YouTube, explanation, flashcards (SM-2), quiz, Ask
-- [ ] Rate limiting and cost guards before public launch
+- [x] Per-visitor rate limiting (10/min, 60/hour, 8 videos/hour) before public launch
 - [ ] Supabase auth + saved progress across devices
 - [ ] Weak-topics tracker and progress dashboard with charts
 - [ ] PDF and handwritten-photo input
