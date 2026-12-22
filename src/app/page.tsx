@@ -1,3 +1,4 @@
+import Features from "@/components/Features";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import StudyApp from "@/components/StudyApp";
@@ -10,13 +11,6 @@ const STEPS = [
   { title: "Drop a link", text: "A YouTube lecture or your own notes." },
   { title: "Get your study kit", text: "Notes, an explanation and smart flashcards." },
   { title: "Test yourself", text: "A quiz that shows your weak topics." },
-];
-
-const FEATURES = [
-  { title: "Watches the video", text: "Reads the speech and the slides, with timestamps you can jump to." },
-  { title: "Three difficulty levels", text: "From beginner explanations to exam-level revision sheets." },
-  { title: "Spaced repetition", text: "SM-2 scheduling brings each card back just before you forget it." },
-  { title: "Finds weak topics", text: "Every quiz ends with a per-topic breakdown of what to review." },
 ];
 
 /**
@@ -85,18 +79,7 @@ export default function Home() {
           </section>
         </div>
 
-        <section id="features" className="scroll-mt-24 border-t border-stone-200 py-12 lg:py-16">
-          <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Study smarter, not longer</h2>
-          <p className="mt-2 max-w-xl text-stone-600">Everything you need to go from a lecture to remembering it.</p>
-          <dl className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-            {FEATURES.map((f) => (
-              <div key={f.title} className="border-l-2 border-indigo-200 pl-4">
-                <dt className="font-semibold">{f.title}</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-stone-500">{f.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <Features />
       </main>
 
       <SiteFooter />
